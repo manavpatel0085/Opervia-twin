@@ -43,8 +43,10 @@ try {
   );
   await click("Simulation");
   await click("Simulate outage");
+  await p.locator(".bad").nth(2).waitFor({ state: "attached" });
   assert.equal(await p.locator(".bad").count(), 3);
   await click("Reset simulation");
+  await p.locator(".bad").first().waitFor({ state: "detached" });
   assert.equal(await p.locator(".bad").count(), 0);
   console.log("Simulation and recovery passed");
   await nav("DevOps Automation");
