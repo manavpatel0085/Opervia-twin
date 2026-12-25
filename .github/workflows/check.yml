@@ -1,0 +1,41 @@
+name: Opervia checks
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pip install -r apps/api/requirements.txt pgserver==0.1.4
+      - run: PYTHONPATH=apps/api pytest -q tests
+      - run: PYTHONPATH=apps/api python scripts/test_pg.py
+      - working-directory: apps/web
+        run: |
+          npm ci
+          npm run unit
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Browser flows
+        run: |
+          alembic upgrade head
+          uvicorn app.main:app --app-dir apps/api --port 3000 &
+          curl --retry 8 --retry-connrefused -f http://localhost:3000/api/v1/health
+          cd apps/web
+          export CHROME=$(node -p "require('playwright').chromium.executablePath()")
+          npm test
+          npm run acceptance
+      - run: docker build -t opervia:ci .
+      - uses: aquasecurity/trivy-action@0.33.1
+        with:
+          image-ref: opervia:ci
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true
+      - run: cd apps/web && npm audit --omit=dev --audit-level=high

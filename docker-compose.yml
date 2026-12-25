@@ -1,0 +1,44 @@
+x-runtime: &runtime
+  image: opervia-twin:local
+  build: .
+  env_file: .env
+  environment:
+    DATABASE_URL: postgresql+psycopg://opervia:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}@postgres/opervia
+    REDIS_URL: redis://redis:6379/0
+  restart: unless-stopped
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: opervia
+      POSTGRES_DB: opervia
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U opervia"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  migrate:
+    <<: *runtime
+    command: alembic upgrade head
+    restart: "no"
+    depends_on:
+      postgres: {condition: service_healthy}
+  api:
+    <<: *runtime
+    ports: ["127.0.0.1:3000:8100"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_started}
+  worker:
+    <<: *runtime
+    command: python -m app.worker
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_started}
+volumes:
+  pgdata:
