@@ -11,6 +11,7 @@ app = FastAPI(
     title="Opervia Twin",
     version="1.0",
     docs_url="/api/docs",
+    swagger_ui_oauth2_redirect_url="/api/docs/oauth2-redirect",
     openapi_url="/api/openapi.json",
 )
 prefix = "/api/v1"
@@ -77,6 +78,21 @@ async def conflict(*args):
     return JSONResponse({"detail": "Duplicate or conflicting record"}, 409)
 
 
+@app.get("/api", include_in_schema=False)
+@app.get("/api/", include_in_schema=False)
+@app.get("/api/v1", include_in_schema=False)
+@app.get("/api/v1/", include_in_schema=False)
+def api_index():
+    return {
+        "service": "Opervia Twin API",
+        "documentation": "/api/docs",
+        "health": "/api/v1/health",
+        "account_readiness": "/api/v1/ready",
+    }
+
+
+@app.get("/fastapi", include_in_schema=False)
+@app.get("/fastapi/", include_in_schema=False)
 @app.get(prefix + "/health")
 def health():
     try:
@@ -115,7 +131,7 @@ static = Path(__file__).resolve().parents[2] / "web" / "dist"
 
 @app.get("/{path:path}", include_in_schema=False)
 def frontend(path: str):
-    if path == "api" or path.startswith("api/"):
+    if path == "api" or path.startswith("api/") or not (static / "index.html").is_file():
         return JSONResponse({"detail": "Not found"}, 404)
     f = (static / path).resolve()
     return FileResponse(

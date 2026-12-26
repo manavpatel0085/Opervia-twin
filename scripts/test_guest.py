@@ -13,6 +13,10 @@ from main import app
 with TestClient(app, base_url="https://example.org", headers={"x-opervia":"1"}) as c:
     probe = c.get("/api/v1/health")
     assert probe.status_code == 200 and probe.json()["status"] == "demo-only"
+    assert c.get("/fastapi").json() == probe.json()
+    assert c.get("/api").json()["health"] == "/api/v1/health"
+    assert c.get("/api/v1/missing").status_code == 404
+    assert c.get("/api/docs/oauth2-redirect").status_code == 200
     assert c.get("/api/v1/ready").status_code == 503
     for route in ("login", "register", "register/", "forgot"):
         assert c.post("/api/v1/auth/" + route, json={}).status_code == 403

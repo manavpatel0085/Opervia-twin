@@ -2,7 +2,7 @@
 
 Use the GitHub repository root as the Vercel project root. The configuration builds Vite under apps/web and serves FastAPI under /api on the same domain. Use Node 24. Leave project-level build and output overrides unset. The root vercel.json defines two services.
 
-- `api` uses `apps/api/main.py` and preserves the /api prefix. Use /api/docs for Swagger or /api/v1/health for readiness. Bare /api returns a JSON 404.
+- `api` uses `apps/api/main.py` and preserves the /api prefix. Use /api for endpoint discovery and /api/docs for Swagger. /fastapi and /api/v1/health report active storage health. /api/v1/ready checks persistent account availability.
 - `web` serves Vite assets and the React routes. Its page rewrite covers the current single-segment URLs such as /twin without intercepting module and asset paths.
 - The browser fetches /api/v1 on the same origin. There are no runtime HTTP calls between Vercel services, so no service URL bindings are needed. PostgreSQL and Redis connections use their own provider URLs. Keep the continuous Redis worker on separate compute. Leave REDIS_URL unset unless that worker is running.
 - For standalone Vite only, LOCAL_API_ORIGIN can override the local API proxy target.

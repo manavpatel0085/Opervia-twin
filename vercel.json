@@ -15,6 +15,7 @@
     }
   },
   "rewrites": [
+    { "source": "/fastapi", "destination": { "service": "api" } },
     { "source": "/api", "destination": { "service": "api" } },
     { "source": "/api/(.*)", "destination": { "service": "api" } },
     { "source": "/(.*)", "destination": { "service": "web" } }
