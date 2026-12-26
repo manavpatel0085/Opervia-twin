@@ -3,6 +3,7 @@
 **Celestial Ivory Signature Edition** · Visualize. Automate. Optimize.
 
 [Deploy on Vercel](docs/vercel.md)
+https://opervia-twin.vercel.app/
 
 An interactive AWS digital twin and operations lab. Explore the five-service storefront, open the full 14-resource inventory, design a versioned architecture, simulate a failure, investigate telemetry and generate a downloadable report. Registration is optional for the seeded demo.
 
