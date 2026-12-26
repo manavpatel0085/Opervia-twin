@@ -20,7 +20,9 @@ export function Settings() {
     <div className="split">
       <div>
         <Card title="Profile & preferences">
-          {u.guest ? (
+          {m.temporary ? (
+            <p>Temporary guest session. Export your drafts before leaving.</p>
+          ) : u.guest ? (
             <p>
               Guest session · <Link to="/register">Create an account</Link> for
               a separate personal workspace. Export any guest drafts first.

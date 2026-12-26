@@ -71,6 +71,24 @@ export function Brand() {
 export function Auth() {
   const route = useLocation().pathname.slice(1);
   const [busy, set] = useState(false);
+  const access = useData<{ status: string }>("health", { status: "" });
+  if (access.data.status !== "ready")
+    return (
+      <main className="auth">
+        <Brand />
+        <section className="card" aria-live="polite">
+          {access.status || (
+            <>
+              <h2>Guest demo</h2>
+              <p>Sign-in and registration are unavailable on this deployment.
+                You can explore the sample cloud without an account.
+                Export your work before leaving because changes may reset.</p>
+              <Link className="btn blue" to="/twin">Open guest demo</Link>
+            </>
+          )}
+        </section>
+      </main>
+    );
   const title = (
     {
       login: "Welcome back",
@@ -305,7 +323,7 @@ function Shell() {
         <Link title="Notifications" to="/notifications">
           <Bell />
         </Link>
-        {user.guest ? (
+        {me.temporary ? null : user.guest ? (
           <Link className="sign" to="/login">
             Sign in
           </Link>

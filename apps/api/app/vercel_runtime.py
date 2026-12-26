@@ -36,6 +36,7 @@ elif not os.environ.get("DATABASE_URL"):
     from app.db import engine, meta, seed_roles
     from app.main import app
 
+    app.state.temporary_demo = True
     meta.create_all(engine)
     with Session(engine) as db:
         seed_roles(db)
@@ -45,14 +46,11 @@ elif not os.environ.get("DATABASE_URL"):
     @app.middleware("http")
     async def guest_only(request, call_next):
         path = request.url.path.rstrip("/")
-        if path == "/api/v1/health":
-            return JSONResponse({"status": "demo-only", "storage": "temporary"},
-                                status_code=503, headers={"Cache-Control": "no-store"})
         if path.startswith("/api/v1/auth/") and path not in {
             "/api/v1/auth/session", "/api/v1/auth/demo", "/api/v1/auth/logout"
         }:
             return JSONResponse({"detail": "Account access is unavailable. Open the temporary guest demo."},
-                                status_code=503, headers={"Cache-Control": "no-store"})
+                                status_code=403, headers={"Cache-Control": "no-store"})
         response = await call_next(request)
         response.headers["X-Opervia-Storage"] = "temporary"
         return response

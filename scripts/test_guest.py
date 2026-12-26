@@ -10,12 +10,18 @@ os.environ["VERCEL"] = "1"
 from main import app
 
 with TestClient(app, base_url="https://example.org", headers={"x-opervia":"1"}) as c:
-    assert c.get("/api/v1/health").json()["status"] == "demo-only"
+    probe = c.get("/api/v1/health")
+    assert probe.status_code == 200 and probe.json()["status"] == "demo-only"
+    assert c.get("/api/v1/ready").status_code == 503
     for route in ("login", "register", "register/", "forgot"):
-        assert c.post("/api/v1/auth/" + route, json={}).status_code == 503
+        assert c.post("/api/v1/auth/" + route, json={}).status_code == 403
     assert c.post("/api/v1/auth/demo",json={}).status_code == 200
     assert c.get("/api/v1/me").json()["temporary"]
     assert c.get("/api/v1/topology").json()["source"] == "demo"
     assert c.post("/api/v1/auth/logout",json={}).status_code == 200
     assert c.get("/api/v1/auth/session").json() is None
+    from unittest.mock import patch
+    from sqlalchemy.exc import SQLAlchemyError
+    with patch("app.auth.engine.connect", side_effect=SQLAlchemyError()):
+        assert c.get("/api/v1/health").status_code == 503
 print("Guest-only checks passed")

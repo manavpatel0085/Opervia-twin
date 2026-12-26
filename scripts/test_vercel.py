@@ -19,6 +19,7 @@ from main import app
 
 with TestClient(app, base_url="https://example.org") as client:
     assert client.get("/api/v1/health").json() == {"status": "ready"}
+    assert client.get("/api/v1/ready").status_code == 200
     response = client.post("/api/v1/auth/demo", headers={"x-opervia": "1"})
     assert response.status_code == 200
     assert "secure" in response.headers["set-cookie"].lower()

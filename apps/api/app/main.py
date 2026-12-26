@@ -1,7 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, FileResponse
 from fastapi.exceptions import RequestValidationError
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from collections import defaultdict, deque
 from pathlib import Path
 import time, logging, json
@@ -79,9 +79,29 @@ async def conflict(*args):
 
 @app.get(prefix + "/health")
 def health():
-    with auth.engine.connect() as conn:
-        conn.exec_driver_sql("SELECT 1")
+    try:
+        with auth.engine.connect() as conn:
+            owner = conn.execute(
+                auth.roles.select().where(auth.roles.c.id == "Owner")
+            ).first()
+            conn.execute(auth.sessions.select().limit(0))
+            conn.execute(auth.resources.select().limit(0))
+    except SQLAlchemyError:
+        log.error("Workspace database health check failed")
+        return JSONResponse({"status": "unavailable"}, status_code=503)
+    if owner is None:
+        return JSONResponse({"status": "uninitialized"}, status_code=503)
+    if getattr(app.state, "temporary_demo", False):
+        return {"status": "demo-only", "storage": "temporary", "accounts": False}
     return {"status": "ready"}
+
+
+@app.get(prefix + "/ready")
+def account_readiness():
+    result = health()
+    if isinstance(result, dict) and result["status"] == "demo-only":
+        return JSONResponse(result, status_code=503)
+    return result
 
 
 app.include_router(data.router, prefix=prefix)

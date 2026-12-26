@@ -28,8 +28,9 @@ import "./style.css";
 import { modules, seed } from "./model";
 import Twin from "./three/Twin";
 import Workspace, { Auth, Brand } from "./Workspace";
-import { Toast } from "./api";
+import { Toast, useData } from "./api";
 function Landing() {
+  const access = useData<{ status: string }>("health", { status: "" });
   const [menu, show] = useState(false),
     [open, toggle] = useState(false);
   const go = useNavigate();
@@ -64,7 +65,7 @@ function Landing() {
             <Link to="/twin">Interactive Demo</Link>
             <Link to="/docs">Documentation</Link>
             <a href="#faq">FAQ</a>
-            <Link to="/login">Sign in</Link>
+            {access.data.status === "ready" && <Link to="/login">Sign in</Link>}
           </div>
           <Link className="btn blue" to="/overview">
             Launch Workspace <ArrowUpRight />
