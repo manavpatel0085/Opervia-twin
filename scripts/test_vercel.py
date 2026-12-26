@@ -9,13 +9,13 @@ import pgserver
 from fastapi.testclient import TestClient
 
 root = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(root))
+sys.path.insert(0, str(root / "apps" / "api"))
 runtime = tempfile.mkdtemp(prefix="ot-pg-")
 os.environ["XDG_RUNTIME_DIR"] = runtime
 server = pgserver.get_server(runtime + "/data")
 os.environ.update(VERCEL="1", DATABASE_URL=server.get_uri())
 subprocess.run([sys.executable, "-m", "alembic", "upgrade", "head"], cwd=root, check=True)
-from api.index import app
+from main import app
 
 with TestClient(app, base_url="https://example.org") as client:
     assert client.get("/api/v1/health").json() == {"status": "ready"}

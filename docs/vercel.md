@@ -1,6 +1,15 @@
 # Opervia Twin on Vercel
 
-Use the GitHub repository root as the Vercel project root. The configuration builds Vite under apps/web and serves FastAPI under /api on the same domain. Use the Other preset and Node 24. Keep the build and output overrides in vercel.json.
+Use the GitHub repository root as the Vercel project root. The configuration builds Vite under apps/web and serves FastAPI under /api on the same domain. Use Node 24. Leave project-level build and output overrides unset. The root vercel.json defines two services.
+
+- `api` uses `apps/api/main.py` and preserves the /api prefix. Use /api/docs for Swagger or /api/v1/health for readiness. Bare /api returns a JSON 404.
+- `web` serves Vite assets and the React routes. Its page rewrite covers the current single-segment URLs such as /twin without intercepting module and asset paths.
+- The browser fetches /api/v1 on the same origin. There are no runtime HTTP calls between Vercel services, so no service URL bindings are needed. PostgreSQL and Redis connections use their own provider URLs. Keep the continuous Redis worker on separate compute. Leave REDIS_URL unset unless that worker is running.
+- For standalone Vite only, LOCAL_API_ORIGIN can override the local API proxy target.
+
+## Local routing test
+
+Use a migrated development PostgreSQL database with DATABASE_URL exported in your shell. From the repository root run `npm ci --prefix apps/web` and `npx vercel@69.10.0 dev --local`. Check /twin, /mark.svg, /api/openapi.json and /api/v1/health. Confirm an unknown API route returns JSON with status 404. Local mode does not pull hosted secrets.
 
 ## Database setup
 
@@ -15,7 +24,7 @@ py -3.12 -m venv .venv
 
 ## Deploy
 
-1. [Import Opervia Twin](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fmanavpatel0085%2FOpervia-twin) using your GitHub account. Choose main, root ./ and framework Other.
+1. [Import Opervia Twin](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fmanavpatel0085%2FOpervia-twin) using your GitHub account. Choose main and root ./ and use the services in vercel.json.
 2. Set DATABASE_URL in Vercel's production environment to the provider's pooled PostgreSQL connection string with SSL enabled. Never use a VITE_ prefix. Use a separate migrated database for previews. Do not expose production credentials to untrusted builds.
 3. Deploy. Visit /api/v1/health and confirm status ready. Open /twin, reload and verify that demo resources load. A successful health check alone does not verify migrations.
 4. Set ORIGIN to your canonical HTTPS URL without a trailing slash if using a custom domain. Configure SMTP before using email actions. Redeploy after environment changes.

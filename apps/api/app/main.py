@@ -95,7 +95,7 @@ static = Path(__file__).resolve().parents[2] / "web" / "dist"
 
 @app.get("/{path:path}", include_in_schema=False)
 def frontend(path: str):
-    if path.startswith("api/"):
+    if path == "api" or path.startswith("api/"):
         return JSONResponse({"detail": "Not found"}, 404)
     f = (static / path).resolve()
     return FileResponse(

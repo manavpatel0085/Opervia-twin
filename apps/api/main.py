@@ -1,9 +1,6 @@
 """Vercel ASGI entry point. Static assets are served separately by Vercel."""
 import os
-import sys
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps" / "api"))
 
 if not os.getenv("DATABASE_URL", "").startswith(
     ("postgres://", "postgresql://", "postgresql+psycopg://")
