@@ -17,3 +17,5 @@ mailbox.local
 *.tfplan
 .ruff_cache/
 *.dump
+
+.vercel/

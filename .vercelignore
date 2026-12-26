@@ -1,0 +1,10 @@
+.venv
+.data
+.env*
+**/*.db*
+**/node_modules
+**/dist
+**/__pycache__
+mailbox.local
+docs
+tests

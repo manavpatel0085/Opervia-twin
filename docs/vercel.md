@@ -1,0 +1,25 @@
+# Opervia Twin on Vercel
+
+Use the GitHub repository root as the Vercel project root. The configuration builds Vite under apps/web and serves FastAPI under /api on the same domain. Use the Other preset and Node 24. Keep the build and output overrides in vercel.json.
+
+## Database setup
+
+1. Prepare a dedicated empty PostgreSQL database (for example, Neon). Check plan limits and pricing before provisioning. Use TLS. Keep its credentials out of Git and chat.
+2. From the cloned repository root on Windows with Python 3.12, run the commands below in PowerShell. At the hidden prompt paste the direct PostgreSQL URL. This runs the project's Alembic migrations. Back up an existing database before any upgrade.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -c "import os,getpass,subprocess,sys; os.environ['DATABASE_URL']=getpass.getpass('Direct PostgreSQL URL: '); subprocess.run([sys.executable,'-m','alembic','upgrade','head'],check=True)"
+```
+
+## Deploy
+
+1. [Import Opervia Twin](https://vercel.com/new/import?s=https%3A%2F%2Fgithub.com%2Fmanavpatel0085%2FOpervia-twin) using your GitHub account. Choose main, root ./ and framework Other.
+2. Set DATABASE_URL in Vercel's production environment to the provider's pooled PostgreSQL connection string with SSL enabled. Never use a VITE_ prefix. Use a separate migrated database for previews. Do not expose production credentials to untrusted builds.
+3. Deploy. Visit /api/v1/health and confirm status ready. Open /twin, reload and verify that demo resources load. A successful health check alone does not verify migrations.
+4. Set ORIGIN to your canonical HTTPS URL without a trailing slash if using a custom domain. Configure SMTP before using email actions. Redeploy after environment changes.
+
+A local SQLite file cannot persist on Vercel. The function requires PostgreSQL. Continuous workers and scheduled synchronization need separate hosting. Rate limits are per instance. Use platform protections and review public signup and demo usage before sharing widely. Roll back code via Vercel Deployments and coordinate any schema rollback separately.
+
+For local verification, install pgserver==0.1.4 alongside requirements.txt on Linux and run python scripts/test_vercel.py. This checks ASGI with a disposable database, not hosted routing.

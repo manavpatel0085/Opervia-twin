@@ -26,9 +26,17 @@ def now():
     return int(time.time())
 
 
-engine = create_engine(
-    os.getenv("DATABASE_URL", "sqlite:///opervia.db"), pool_pre_ping=True
-)
+database_url = os.getenv("DATABASE_URL", "sqlite:///opervia.db")
+if database_url.startswith(("postgres://", "postgresql://")):
+    database_url = "postgresql+psycopg://" + database_url.split("://", 1)[1]
+
+# Use a provider's pooled URL without retaining a pool per serverless instance.
+engine_options = {}
+if os.getenv("VERCEL") and database_url.startswith("postgresql+psycopg://"):
+    from sqlalchemy.pool import NullPool
+
+    engine_options = {"poolclass": NullPool, "connect_args": {"prepare_threshold": None}}
+engine = create_engine(database_url, pool_pre_ping=True, **engine_options)
 if engine.dialect.name == "sqlite":
 
     @event.listens_for(engine, "connect")
