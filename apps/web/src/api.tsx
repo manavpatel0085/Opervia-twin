@@ -7,6 +7,7 @@ import {
 } from "react";
 export type Row = Record<string, any>;
 export type Identity = {
+  temporary?: boolean;
   user: Row;
   workspace: Row;
   role: string;

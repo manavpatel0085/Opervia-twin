@@ -244,6 +244,7 @@ def redeem(kind: str, d: Token, request: Request, db: Session = Depends(session)
 @router.get("/me")
 def me(c: Context = C):
     return {
+        "temporary": bool(c.user.guest and engine.dialect.name == "sqlite" and os.getenv("VERCEL")),
         "user": {
             k: c.user[k]
             for k in ["id", "name", "email", "guest", "verified", "preferences"]

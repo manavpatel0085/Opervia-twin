@@ -29,6 +29,6 @@ py -3.12 -m venv .venv
 3. Deploy. Visit /api/v1/health and confirm status ready. Open /twin, reload and verify that demo resources load. A successful health check alone does not verify migrations.
 4. Set ORIGIN to your canonical HTTPS URL without a trailing slash if using a custom domain. Configure SMTP before using email actions. Redeploy after environment changes.
 
-A local SQLite file cannot persist on Vercel. The function requires PostgreSQL. Continuous workers and scheduled synchronization need separate hosting. Rate limits are per instance. Use platform protections and review public signup and demo usage before sharing widely. Roll back code via Vercel Deployments and coordinate any schema rollback separately.
+A local SQLite file cannot persist on Vercel. With DATABASE_URL absent, only temporary guest workspaces are available. These can reset between serverless instances. Health returns 503 with demo-only status. Persistent accounts require PostgreSQL. Run python scripts/test_guest.py to test guest isolation. Continuous workers and scheduled synchronization need separate hosting. Rate limits are per instance. Use platform protections and review public signup and demo usage before sharing widely. Roll back code via Vercel Deployments and coordinate any schema rollback separately.
 
 For local verification, install pgserver==0.1.4 alongside requirements.txt on Linux and run python scripts/test_vercel.py. This checks ASGI with a disposable database, not hosted routing.

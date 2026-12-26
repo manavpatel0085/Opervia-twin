@@ -114,6 +114,7 @@ export function Auth() {
         }}
       >
         <h2>{title}</h2>
+        <Link to="/twin">Explore the guest demo</Link>
         {route === "register" && (
           <>
             <label>
@@ -275,7 +276,7 @@ function Shell() {
         <Link to="/settings" className="spaceName">
           {me.workspace.name}
         </Link>
-        <span className="demo">{live ? "AWS · cached" : "Demo data"}</span>
+        <span className="demo">{me.temporary ? "Temporary demo · may reset" : live ? "AWS · cached" : "Demo data"}</span>
         <button className="global" title="Search" onClick={() => show(true)}>
           <Search />
           <span>
