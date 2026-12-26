@@ -5,11 +5,12 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
+from .connection import connection_url
 
 
 def configured():
     try:
-        url = make_url(os.getenv("DATABASE_URL", ""))
+        url = make_url(connection_url())
     except (ArgumentError, ValueError):
         return False
     return url.drivername in {"postgres", "postgresql", "postgresql+psycopg"}
@@ -23,7 +24,7 @@ if configured():
             "ORIGIN", "https://" + os.environ["VERCEL_PROJECT_PRODUCTION_URL"]
         )
     from app.main import app
-elif not os.environ.get("DATABASE_URL"):
+elif not connection_url():
     # Guest-only sandbox. Never accept account credentials into ephemeral storage.
     import tempfile
     from sqlalchemy.orm import Session

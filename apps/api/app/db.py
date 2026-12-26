@@ -16,6 +16,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Session
 from fastapi import HTTPException
+from .connection import connection_url, private_schema
 
 
 def uid():
@@ -26,7 +27,7 @@ def now():
     return int(time.time())
 
 
-database_url = os.getenv("DATABASE_URL", "sqlite:///opervia.db")
+database_url = connection_url() or "sqlite:///opervia.db"
 if database_url.startswith(("postgres://", "postgresql://")):
     database_url = "postgresql+psycopg://" + database_url.split("://", 1)[1]
 
@@ -36,6 +37,9 @@ if os.getenv("VERCEL") and database_url.startswith("postgresql+psycopg://"):
     from sqlalchemy.pool import NullPool
 
     engine_options = {"poolclass": NullPool, "connect_args": {"prepare_threshold": None}}
+app_schema = private_schema(database_url) if database_url.startswith("postgresql+") else None
+if app_schema:
+    engine_options["execution_options"] = {"schema_translate_map": {None: app_schema}}
 engine = create_engine(database_url, pool_pre_ping=True, **engine_options)
 if engine.dialect.name == "sqlite":
 

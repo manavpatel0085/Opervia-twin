@@ -32,3 +32,11 @@ py -3.12 -m venv .venv
 A local SQLite file cannot persist on Vercel. With DATABASE_URL absent, only temporary guest workspaces are available. These can reset between serverless instances. GET /api/v1/health checks database tables and the Owner role. A working guest sandbox reports HTTP 200 with demo-only status. Monitor /api/v1/ready for account readiness. It returns 503 while persistent accounts are unavailable. Persistent accounts require PostgreSQL. Run python scripts/test_guest.py to test guest isolation. Continuous workers and scheduled synchronization need separate hosting. Rate limits are per instance. Use platform protections and review public signup and demo usage before sharing widely. Roll back code via Vercel Deployments and coordinate any schema rollback separately.
 
 For local verification, install pgserver==0.1.4 alongside requirements.txt on Linux and run python scripts/test_vercel.py. This checks ASGI with a disposable database, not hosted routing.
+
+### Alternative PostgreSQL connections
+
+The API reads the first nonempty server variable in this order: DATABASE_URL, POSTGRES_URL, SUPABASE_DB_URL. Set just one production connection. Use a PostgreSQL URI, never a Supabase HTTP URL, anonymous key or service role key. Keep the secrets out of the web build.
+
+For a new Supabase project run Alembic with a direct or session-mode URL before switching the Vercel environment. Standard Supabase hosts automatically use opervia_private. For a custom host set OPERVIA_PRIVATE_SCHEMA=1 during migrations and at runtime. Keep this schema outside the Supabase Data API exposed schemas. A pooled connection with SSL is recommended for Vercel. Changing providers does not copy existing data. Preserve the original database until the migration and login tests are verified.
+
+Redeploy after saving the connection. Verify /api/v1/ready returns 200, then test registration and a new login. To check the integration locally with disposable databases use python scripts/test_vercel.py SUPABASE_DB_URL or python scripts/test_vercel.py POSTGRES_URL.

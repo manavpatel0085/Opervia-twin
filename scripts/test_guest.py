@@ -5,7 +5,8 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps/api"))
-os.environ.pop("DATABASE_URL", None)
+for name in ("DATABASE_URL", "POSTGRES_URL", "SUPABASE_DB_URL"):
+    os.environ.pop(name, None)
 os.environ["VERCEL"] = "1"
 from main import app
 
